@@ -46,4 +46,6 @@ public class AddEtudiantDansParcoursUseCase(IRepositoryFactory factory)
         await parcoursRepo.SaveChangesAsync();
         return modifie;
     }
+
+    public bool IsAuthorized(string? role) => UniversiteDomain.Entities.Roles.EstPersonnel(role);
 }

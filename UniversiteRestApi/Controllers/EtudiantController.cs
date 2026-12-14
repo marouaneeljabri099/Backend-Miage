@@ -1,4 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UniversiteDomain.Entities;
+using UniversiteRestApi.Security;
 using UniversiteDomain.DataAdaptersFactory;
 using UniversiteDomain.Dtos;
 using UniversiteDomain.Exceptions.EtudiantExceptions;
@@ -9,6 +12,7 @@ using UniversiteRestApi.Dtos;
 namespace UniversiteRestApi.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/etudiant")]
 public sealed class EtudiantController(IRepositoryFactory repositoryFactory) : ControllerBase
 {
@@ -17,9 +21,23 @@ public sealed class EtudiantController(IRepositoryFactory repositoryFactory) : C
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<EtudiantDto>> GetUnEtudiant(long id)
     {
-        var etudiant = await new GetEtudiantByIdUseCase(repositoryFactory).ExecuteAsync(id);
+        var useCase = new GetEtudiantByIdUseCase(repositoryFactory);
+        if (!RequestRoles().Any(role => useCase.IsAuthorized(role, EtudiantConnecte(), id))) return Forbid();
+        var etudiant = await useCase.ExecuteAsync(id);
         return etudiant is null ? NotFound() : Ok(EtudiantDto.FromEntity(etudiant));
     }
+
+    [HttpGet("complet/{id:long}")]
+    public async Task<ActionResult<EtudiantCompletDto>> GetUnEtudiantComplet(long id)
+    {
+        var useCase = new GetEtudiantCompletUseCase(repositoryFactory);
+        if (!RequestRoles().Any(role => useCase.IsAuthorized(role, EtudiantConnecte(), id))) return Forbid();
+        var dto = await useCase.ExecuteAsync(id);
+        return dto is null ? NotFound() : Ok(dto);
+    }
+
+    private IEnumerable<string> RequestRoles() => User.FindAll(JwtAccess.Role).Select(c => c.Value);
+    private long? EtudiantConnecte() => long.TryParse(User.FindFirst(JwtAccess.EtudiantId)?.Value, out var id) ? id : null;
 
     [HttpPost]
     [ProducesResponseType<EtudiantDto>(StatusCodes.Status201Created)]
@@ -29,6 +47,7 @@ public sealed class EtudiantController(IRepositoryFactory repositoryFactory) : C
         try
         {
             var useCase = new CreateEtudiantUseCase(repositoryFactory);
+            if (!RequestRoles().Any(useCase.IsAuthorized)) return Forbid();
             var etudiant = await useCase.ExecuteAsync(request.NumEtud.Trim(), request.Nom.Trim(),
                 request.Prenom.Trim(), request.Email.Trim());
             var dto = EtudiantDto.FromEntity(etudiant);

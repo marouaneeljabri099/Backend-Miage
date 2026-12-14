@@ -35,4 +35,6 @@ public class CreateNoteUseCase(IRepositoryFactory factory)
         await repository.SaveChangesAsync();
         return note;
     }
+
+    public bool IsAuthorized(string? role) => UniversiteDomain.Entities.Roles.EstPersonnel(role);
 }

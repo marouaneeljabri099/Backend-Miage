@@ -1,10 +1,12 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using UniversiteEFDataProvider.Entities;
 using Microsoft.Extensions.Logging;
 using UniversiteDomain.Entities;
 
 namespace UniversiteEFDataProvider.Data;
 
-public class UniversiteDbContext(DbContextOptions<UniversiteDbContext> options) : DbContext(options)
+public class UniversiteDbContext(DbContextOptions<UniversiteDbContext> options) : IdentityDbContext<UniversiteUser, UniversiteRole, string>(options)
 {
     private static readonly ILoggerFactory ConsoleLogger = LoggerFactory.Create(builder =>
         builder.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Information).AddConsole());
@@ -24,6 +26,8 @@ public class UniversiteDbContext(DbContextOptions<UniversiteDbContext> options) 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<UniversiteUser>().HasOne(u => u.Etudiant).WithOne()
+            .HasForeignKey<UniversiteUser>(u => u.EtudiantId).OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<Etudiant>(e =>
         {

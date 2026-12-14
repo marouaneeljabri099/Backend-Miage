@@ -23,4 +23,6 @@ public class CreateUeUseCase(IRepositoryFactory factory)
         await repository.SaveChangesAsync();
         return cree;
     }
+
+    public bool IsAuthorized(string? role) => UniversiteDomain.Entities.Roles.EstPersonnel(role);
 }

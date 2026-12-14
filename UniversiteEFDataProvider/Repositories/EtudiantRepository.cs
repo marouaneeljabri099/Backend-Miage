@@ -11,6 +11,10 @@ public class EtudiantRepository(UniversiteDbContext context) : Repository<Etudia
     public override Task<Etudiant?> FindAsync(long id) =>
         Entities.Include(e => e.ParcoursSuivi).SingleOrDefaultAsync(e => e.Id == id);
 
+    public Task<Etudiant?> FindEtudiantCompletAsync(long id) =>
+        Entities.AsNoTracking().Include(e => e.ParcoursSuivi).Include(e => e.Notes).ThenInclude(n => n.Ue)
+            .SingleOrDefaultAsync(e => e.Id == id);
+
     public async Task AffecterParcoursAsync(long idEtudiant, long idParcours)
     {
         var etudiant = await FindAsync(idEtudiant)

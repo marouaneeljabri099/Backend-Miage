@@ -8,4 +8,6 @@ public interface IRepositoryFactory
     IParcoursRepository ParcoursRepository();
     IUeRepository UeRepository();
     INoteRepository NoteRepository();
+    IUniversiteRoleRepository UniversiteRoleRepository();
+    IUniversiteUserRepository UniversiteUserRepository();
 }

@@ -493,3 +493,6 @@ FodyWeavers.xsd
 # End of https://www.toptal.com/developers/gitignore/api/dotnetcore,rider,visualstudio
 # Configuration Rider locale
 .idea/
+
+# Base SQLite de demonstration du chapitre 5
+universite-demo.db*

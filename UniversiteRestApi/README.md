@@ -34,3 +34,15 @@ Swagger est disponible en développement à <http://localhost:5000/swagger>. Pou
 ```
 
 Répétez le POST pour obtenir une réponse de validation. Testez un identifiant inconnu avec GET pour voir le 404.
+
+## Chapitre 6 : générer les données de démonstration
+
+En développement, dans Rider, choisis le profil **UniversiteRestApi (MySQL + données TD)**. Depuis PowerShell, lance plutôt :
+
+```powershell
+dotnet run --project UniversiteRestApi --launch-profile "UniversiteRestApi (MySQL + données TD)"
+```
+
+Le Builder crée les éléments manquants dans cet ordre : 4 parcours, 6 étudiants fictifs, 4 UE, 6 associations parcours–UE, 6 inscriptions et 9 notes. Il utilise les identifiants générés par la base, et non des identifiants fixés dans le code. Une deuxième exécution n'ajoute pas de doublons et ne supprime ni n'écrase les enregistrements existants. Un conflit d'identité annule les insertions du jeu de données. Le profil MySQL ordinaire ne lance pas ce jeu.
+
+La création de comptes et de rôles est laissée au chapitre 7. Aucun mot de passe n'est livré avec les données fictives.

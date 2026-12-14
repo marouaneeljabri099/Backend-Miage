@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UniversiteDomain.DataAdaptersFactory;
+using UniversiteDomain.JeuxDeDonnees;
 using UniversiteEFDataProvider.Data;
 using UniversiteEFDataProvider.RepositoryFactories;
 
@@ -42,12 +43,22 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 
-    // Sur une base de développement neuve, sur demande. Ne supprime jamais les données.
-    if (app.Configuration.GetValue<bool>("Database:Initialize"))
+    // La préparation de la base appartient à l'API, pas au Domain.
+    var chargerDemo = app.Configuration.GetValue<bool>("Database:SeedDemo");
+    if (chargerDemo || app.Configuration.GetValue<bool>("Database:Initialize"))
     {
         await using var scope = app.Services.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<UniversiteDbContext>();
         await context.Database.EnsureCreatedAsync();
+
+        if (chargerDemo)
+        {
+            app.Logger.LogInformation("Chargement du jeu de données de démonstration.");
+            var factory = scope.ServiceProvider.GetRequiredService<IRepositoryFactory>();
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            await new BasicBdBuilder(factory).BuildUniversiteBdAsync();
+            await transaction.CommitAsync();
+        }
     }
 }
 
